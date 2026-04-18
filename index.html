@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Channels</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080e1a;
+    --bg2: #0d1625;
+    --bg3: #111d30;
+    --accent: #2563ff;
+    --accent-dim: #1a3a8a;
+    --white: #f0f4ff;
+    --dim: #4a5a7a;
+    --dimmer: #2a3550;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    letter-spacing: 0.01em;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 48px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+
+  .nav-logo {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .channel-select-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .channel-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  select {
+    background: transparent;
+    border: 1px solid var(--dimmer);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 8px 36px 8px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234a5a7a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    transition: border-color 0.2s;
+  }
+
+  select:hover { border-color: var(--dim); }
+  select:focus { outline: none; border-color: var(--accent); }
+  select option { background: #0d1625; color: var(--white); }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 64px 48px;
+  }
+
+  /* GUIDE VIEW */
+  #guide-view { animation: fadeIn 0.4s ease; }
+
+  .channel-hero {
+    margin-bottom: 80px;
+  }
+
+  .channel-tag {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .channel-title {
+    font-size: clamp(42px, 6vw, 76px);
+    font-weight: 300;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+  }
+
+  .channel-desc {
+    font-size: 15px;
+    color: var(--dim);
+    max-width: 520px;
+    line-height: 1.8;
+    margin-bottom: 40px;
+  }
+
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .play-btn:hover { background: #1a4eee; transform: translateY(-1px); }
+  .play-btn:active { transform: translateY(0); }
+
+  .play-icon {
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 9px solid white;
+  }
+
+  /* STATS ROW */
+  .channel-stats {
+    display: flex;
+    gap: 48px;
+    padding: 32px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 64px;
+  }
+
+  .stat { display: flex; flex-direction: column; gap: 6px; }
+
+  .stat-num {
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  /* PLAYLIST TABLE */
+  .playlist-header {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 24px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Artist group for Music Mix */
+  .artist-group { margin-bottom: 8px; }
+
+  .artist-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+  }
+
+  .artist-group-header:hover { color: var(--accent); }
+
+  .artist-group-name {
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .artist-group-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--dim);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .artist-group-arrow {
+    transition: transform 0.2s;
+    font-size: 10px;
+    color: var(--dim);
+  }
+
+  .artist-group.open .artist-group-arrow { transform: rotate(90deg); }
+
+  .artist-tracks {
+    display: none;
+    padding-left: 20px;
+  }
+
+  .artist-group.open .artist-tracks { display: block; }
+
+  /* Track rows */
+  .track-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    gap: 20px;
+  }
+
+  .track-num {
+    font-size: 11px;
+    color: var(--dimmer);
+    font-family: 'DM Mono', monospace;
+    min-width: 28px;
+    padding-top: 2px;
+  }
+
+  .track-info { flex: 1; }
+
+  .track-title {
+    font-size: 13px;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+
+  .track-artist {
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  .track-desc {
+    font-size: 12px;
+    color: var(--dim);
+    line-height: 1.6;
+    margin-top: 4px;
+    max-width: 600px;
+  }
+
+  /* PLAYER VIEW */
+  #player-view {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .player-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .player-main {}
+
+  .player-embed-wrap {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .player-embed-wrap iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none;
+  }
+
+  .now-playing-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 10px;
+  }
+
+  .now-playing-title {
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+
+  .now-playing-artist {
+    font-size: 13px;
+    color: var(--dim);
+    margin-bottom: 24px;
+  }
+
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .skip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 1px solid var(--dimmer);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 11px 24px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .skip-btn:hover { border-color: var(--white); color: var(--white); }
+
+  .stop-btn {
+    background: transparent;
+    border: none;
+    color: var(--dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 11px 0;
+  }
+
+  .stop-btn:hover { color: var(--white); }
+
+  /* SIDEBAR */
+  .player-sidebar {}
+
+  .sidebar-section {
+    margin-bottom: 40px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--dim);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .up-next-card {
+    padding: 18px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+
+  .up-next-title {
+    font-size: 14px;
+    font-weight: 400;
+    margin-bottom: 5px;
+    line-height: 1.4;
+  }
+
+  .up-next-artist {
+    font-size: 12px;
+    color: var(--dim);
+    margin-bottom: 12px;
+  }
+
+  .up-next-desc {
+    font-size: 11px;
+    color: var(--dim);
+    line-height: 1.6;
+  }
+
+  /* Queue list */
+  .queue-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .queue-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .queue-num {
+    font-size: 10px;
+    color: var(--dimmer);
+    font-family: 'DM Mono', monospace;
+    min-width: 20px;
+    padding-top: 2px;
+  }
+
+  .queue-info {}
+
+  .queue-title {
+    font-size: 12px;
+    font-weight: 400;
+    margin-bottom: 3px;
+    line-height: 1.3;
+  }
+
+  .queue-artist { font-size: 11px; color: var(--dim); }
+
+  /* Channel switcher in player */
+  .channel-switcher-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .channel-switcher-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* LOADING STATE */
+  .embed-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dim);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    main { padding: 40px 24px; }
+    .player-layout { grid-template-columns: 1fr; }
+    .channel-stats { gap: 28px; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Channels</div>
+  <div class="channel-select-wrap">
+    <span class="channel-label">Channel</span>
+    <select id="channel-select" onchange="switchChannel(this.value)">
+      <option value="lana-frank">Lana & Frank</option>
+      <option value="music-mix">Music Mix</option>
+      <option value="bbc-radio">BBC Radio Dramas</option>
+      <option value="junghead">Junghead</option>
+    </select>
+  </div>
+</nav>
+
+<main>
+  <!-- GUIDE VIEW -->
+  <div id="guide-view">
+    <div class="channel-hero">
+      <div class="channel-tag" id="guide-tag">Channel 01</div>
+      <h1 class="channel-title" id="guide-title">Lana & Frank</h1>
+      <p class="channel-desc" id="guide-desc">Lana Del Rey and Frank Ocean. Cinematic sadness, ocean air, and late-night everything.</p>
+      <button class="play-btn" onclick="startPlaying()">
+        <span class="play-icon"></span>
+        Play Channel
+      </button>
+    </div>
+
+    <div class="channel-stats">
+      <div class="stat">
+        <span class="stat-num" id="stat-videos">35</span>
+        <span class="stat-label">Videos</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="stat-artists">2</span>
+        <span class="stat-label">Artists</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Shuffle</span>
+      </div>
+    </div>
+
+    <div class="playlist-header">Playlist</div>
+    <div id="guide-playlist"></div>
+  </div>
+
+  <!-- PLAYER VIEW -->
+  <div id="player-view">
+    <div class="channel-switcher-bar">
+      <span class="channel-switcher-label">Now on</span>
+      <select id="player-channel-select" onchange="switchChannel(this.value)">
+        <option value="lana-frank">Lana & Frank</option>
+        <option value="music-mix">Music Mix</option>
+        <option value="bbc-radio">BBC Radio Dramas</option>
+        <option value="junghead">Junghead</option>
+      </select>
+    </div>
+
+    <div class="player-layout">
+      <div class="player-main">
+        <div class="player-embed-wrap" id="player-wrap">
+          <div class="embed-loading">Loading...</div>
+          <div id="yt-player"></div>
+        </div>
+        <div class="now-playing-label">Now Playing</div>
+        <div class="now-playing-title" id="np-title">—</div>
+        <div class="now-playing-artist" id="np-artist">—</div>
+        <div class="player-controls">
+          <button class="skip-btn" onclick="skipVideo()">
+            Skip →
+          </button>
+          <button class="stop-btn" onclick="stopPlaying()">Stop & return to guide</button>
+        </div>
+      </div>
+
+      <div class="player-sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-label">Up Next</div>
+          <div class="up-next-card">
+            <div class="up-next-title" id="un-title">—</div>
+            <div class="up-next-artist" id="un-artist"></div>
+            <div class="up-next-desc" id="un-desc"></div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Coming Up</div>
+          <div class="queue-list" id="queue-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const CHANNELS = {
+  'lana-frank': {
+    id: 'lana-frank',
+    tag: 'Channel 01',
+    name: 'Lana & Frank',
+    desc: 'Lana Del Rey and Frank Ocean. Cinematic sadness, ocean air, and late-night everything.',
+    videos: [
+      { title: 'Summertime Sadness', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=TdrL3QxjyVw' },
+      { title: 'Born To Die', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=Bag1gUxuU0g' },
+      { title: 'Blue Jeans', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=JRWox-i6aAk' },
+      { title: 'High By The Beach', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=QnxpHIl5Ynw' },
+      { title: 'Ultraviolence', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=ZFWC4SiZBao' },
+      { title: 'Video Games', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=cE6wxDqdOV0' },
+      { title: 'Lust For Life (ft. The Weeknd)', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=eP4eqhWc7dY' },
+      { title: 'West Coast', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=oKxuoXePldc' },
+      { title: 'Ride', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=Py_-3fy6LZc' },
+      { title: 'Love', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=3-NTv0CdFCk' },
+      { title: 'Shades of Cool', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=rJABBmAMXnY' },
+      { title: 'National Anthem', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=sxDdEpOo6o8' },
+      { title: 'Chemtrails Over The Country Club', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=vBHild0PiTE' },
+      { title: 'Arcadia', artist: 'Lana Del Rey', url: 'https://youtu.be/4mECX60FVJQ' },
+      { title: 'Norman Fucking Rockwell', artist: 'Lana Del Rey', url: 'https://youtu.be/wPt0dGg4BKA' },
+      { title: 'Carmen', artist: 'Lana Del Rey', url: 'https://youtu.be/L6K8Uq88BEQ' },
+      { title: 'Burning Desire', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=zx_dTSPzXlk' },
+      { title: 'Tough (with Quavo)', artist: 'Lana Del Rey', url: 'https://youtu.be/ZkITTCz1mhk' },
+      { title: "Doin' Time", artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=qolmz4FlnZ0' },
+      { title: 'White Dress', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=yJuV8PDwvC8' },
+      { title: 'Mariners Apartment Complex', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=6ejK359sVds' },
+      { title: 'Venice Bitch', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=qeWcp6X8x5A' },
+      { title: 'Freak', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=4s_5raW1KUg' },
+      { title: 'Candy Necklace (ft. Jon Batiste)', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=C2e0H6MUWyU' },
+      { title: 'Music To Watch Boys To', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=5kYsxoWfjCg' },
+      { title: 'Fuck it I love you / The greatest', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=LrSUGatE0U8' },
+      { title: 'Blue Banisters', artist: 'Lana Del Rey', url: 'https://www.youtube.com/watch?v=fN0OmdJUl0I' },
+      { title: 'American Wedding', artist: 'Frank Ocean', url: 'https://youtu.be/xQ6TZGc-IHU' },
+      { title: 'Pink + White', artist: 'Frank Ocean', url: 'https://www.youtube.com/watch?v=uzS3WG6__G4' },
+      { title: 'Chanel', artist: 'Frank Ocean', url: 'https://www.youtube.com/watch?v=XnbsIl2BnWw' },
+      { title: 'White Ferrari', artist: 'Frank Ocean', url: 'https://www.youtube.com/watch?v=Dlz_XHeUUis' },
+      { title: 'Novacane', artist: 'Frank Ocean', url: 'https://www.youtube.com/watch?v=WtyX_Ec5MZw' },
+      { title: 'Self Control', artist: 'Frank Ocean', url: 'https://www.youtube.com/watch?v=BME88lS6aVY' },
+      { title: 'Godspeed', artist: 'Frank Ocean', url: 'https://www.youtube.com/watch?v=P18g4rKns6Q' },
+      { title: 'Nights', artist: 'Frank Ocean', url: 'https://www.youtube.com/watch?v=r4l9bFqgMaQ' },
+    ]
+  },
+
+  'music-mix': {
+    id: 'music-mix',
+    tag: 'Channel 02',
+    name: 'Music Mix',
+    desc: 'A wide-ranging mix of artists spanning indie, pop, hip-hop, electronic, and everything in between.',
+    videos: [
+      { title: 'Latch ft. Sam Smith', artist: 'Disclosure', url: 'https://www.youtube.com/watch?v=93ASUImTedo' },
+      { title: 'Magnets ft. Lorde', artist: 'Disclosure', url: 'https://www.youtube.com/watch?v=b_KfnGBtVeA' },
+      { title: "She's Gone, Dance On", artist: 'Disclosure', url: 'https://www.youtube.com/watch?v=QZrcXTHqQ_c' },
+      { title: 'Omen ft. Sam Smith', artist: 'Disclosure', url: 'https://www.youtube.com/watch?v=fB63ztKnGvo' },
+      { title: 'White Noise ft. AlunaGeorge', artist: 'Disclosure', url: 'https://www.youtube.com/watch?v=bkk2H3Ztrfk' },
+      { title: 'Dog Days Are Over', artist: 'Florence', url: 'https://www.youtube.com/watch?v=iWOyfLBYtuU' },
+      { title: 'Shake It Out', artist: 'Florence', url: 'https://www.youtube.com/watch?v=WbN0nX61rIs' },
+      { title: "You've Got the Love", artist: 'Florence', url: 'https://www.youtube.com/watch?v=PQZhN65vq9E' },
+      { title: 'Cosmic Love', artist: 'Florence', url: 'https://www.youtube.com/watch?v=2EIeUlvHAiM' },
+      { title: 'My Love', artist: 'Florence', url: 'https://www.youtube.com/watch?v=h9CNGPy11Jc' },
+      { title: 'Free', artist: 'Florence', url: 'https://www.youtube.com/watch?v=ui8kUKuLBaU' },
+      { title: 'Ship To Wreck', artist: 'Florence', url: 'https://www.youtube.com/watch?v=B9v8jLBrvug' },
+      { title: 'Big God', artist: 'Florence', url: 'https://www.youtube.com/watch?v=_kIrRooQwuk' },
+      { title: 'Hunger', artist: 'Florence', url: 'https://www.youtube.com/watch?v=5GHXEGz3PJg' },
+      { title: 'Spectrum (Say My Name)', artist: 'Florence', url: 'https://www.youtube.com/watch?v=iC-_lVzdiFE' },
+      { title: 'Never Let Me Go', artist: 'Florence', url: 'https://www.youtube.com/watch?v=zMBTvuUlm98' },
+      { title: 'No Light, No Light', artist: 'Florence', url: 'https://www.youtube.com/watch?v=HGH-4jQZRcc' },
+      { title: 'Everybody Scream', artist: 'Florence', url: 'https://www.youtube.com/watch?v=03iBgkXb1EE' },
+      { title: 'Love The Way You Lie', artist: 'Eminem ft. Rihanna', url: 'https://www.youtube.com/watch?v=uelHwf8o7_U' },
+      { title: 'This Is What You Came For', artist: 'Calvin Harris ft. Rihanna', url: 'https://www.youtube.com/watch?v=kOkQ4T5WO9E' },
+      { title: 'Diamonds', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=lWA2pjMjpBs' },
+      { title: 'Work ft. Drake', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=HL1UzIK-flA' },
+      { title: 'Umbrella ft. JAY-Z', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=CvBfHwUxHIk' },
+      { title: "What's My Name? ft. Drake", artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=U0CGsw6h60k' },
+      { title: 'Man Down', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=sEhy-RXkNo0' },
+      { title: 'The Monster ft. Rihanna', artist: 'Eminem', url: 'https://www.youtube.com/watch?v=EHkozMIXZ8w' },
+      { title: 'Only Girl (In The World)', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=pa14VNsdSYM' },
+      { title: 'Take A Bow', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=J3UjJ4wKLkg' },
+      { title: 'Where Have You Been', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=HBxt_v0WF6Y' },
+      { title: "Don't Stop The Music", artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=yd8jh9QYfEs' },
+      { title: 'Rude Boy', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=e82VE8UtW8A' },
+      { title: 'FourFiveSeconds', artist: 'Rihanna, Kanye, Paul McCartney', url: 'https://www.youtube.com/watch?v=kt0g4dWxEBo' },
+      { title: 'Rehab ft. Justin Timberlake', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=rJYcmq__nDM' },
+      { title: 'Unfaithful', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=rp4UwPZfRis' },
+      { title: 'Take Care ft. Rihanna', artist: 'Drake', url: 'https://www.youtube.com/watch?v=-zzP29emgpg' },
+      { title: 'Hate That I Love You ft. Ne-Yo', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=KMOOr7GEkj8' },
+      { title: 'Live Your Life ft. Rihanna', artist: 'T.I.', url: 'https://www.youtube.com/watch?v=koVHN6eO4Xg' },
+      { title: 'California King Bed', artist: 'Rihanna', url: 'https://www.youtube.com/watch?v=rtOvBOTyX00' },
+      { title: 'Blinding Lights', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=4NRXx6U8ABQ' },
+      { title: 'Save Your Tears', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=XXYlFuWEuKI' },
+      { title: 'Starboy ft. Daft Punk', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=34Na4j8AVgA' },
+      { title: 'The Hills', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=yzTuBuRdAyA' },
+      { title: "Can't Feel My Face", artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=KEI4qSrkPAs' },
+      { title: 'Earned It', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=waU75jdUnYw' },
+      { title: 'I Feel It Coming ft. Daft Punk', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=qFLhGq0060w' },
+      { title: 'Call Out My Name', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=M4ZoCHID9GI' },
+      { title: 'Die For You', artist: 'The Weeknd', url: 'https://youtu.be/uPD0QOGTmMI' },
+      { title: 'Heartless', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=1DpH-icPpl0' },
+      { title: 'Often', artist: 'The Weeknd', url: 'https://youtu.be/JPIhUaONiLU' },
+      { title: 'Reminder', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=JZjAg6fK-BQ' },
+      { title: 'Wicked Games', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=O1OTWCd40bc' },
+      { title: 'Love Me Harder ft. The Weeknd', artist: 'Ariana Grande', url: 'https://www.youtube.com/watch?v=g5qU7p7yOY8' },
+      { title: 'Low Life ft. The Weeknd', artist: 'Future', url: 'https://www.youtube.com/watch?v=K_9tX4eHztY' },
+      { title: 'Pray For Me ft. Kendrick Lamar', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=K5xERXE7pxI' },
+      { title: 'Out of Time', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=2fDzCWNS3ig' },
+      { title: 'Sacrifice', artist: 'The Weeknd', url: 'https://www.youtube.com/watch?v=VafTMsrnSTU' },
+      { title: 'The Less I Know the Better', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=sBzrzS1Ag_g' },
+      { title: 'Let It Happen', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=pFptt7Cargc' },
+      { title: 'Elephant', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=LnKUD_OztRE' },
+      { title: 'Feels Like We Only Go Backwards', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=wycjnCCgUes' },
+      { title: 'Lost in Yesterday', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=utCjuKDXQsE' },
+      { title: 'Borderline', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=G6QBLUqyIk8' },
+      { title: 'New Person, Same Old Mistakes', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=_9bw_VtMUGA' },
+      { title: 'Mind Mischief', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=BgK_Er7WZVg' },
+      { title: 'Solitude Is Bliss', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=-F2e9fmYL7Y' },
+      { title: "Cause I'm A Man", artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=hefh9dFnChY' },
+      { title: 'Eventually', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=GHe8kKO8uds' },
+      { title: 'Posthumous Forgiveness', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=44lWO3qhQMk' },
+      { title: 'Boom Clap', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=AaZ9M_ymaSk' },
+      { title: 'Break The Rules', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=Y9pk4VXOBNM' },
+      { title: 'Good Ones', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=MKdFYPULqLk' },
+      { title: 'Used To Know Me', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=e72-GQiF1VU' },
+      { title: 'Speed Drive', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=dIFTjZ3bFAA' },
+      { title: 'Apple', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=9YVQF5GPBF0' },
+      { title: 'Von dutch', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=3DqMrOvNlOY' },
+      { title: '360', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=FdNwn1IVqjc' },
+      { title: 'Talk Talk', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=7t3ViSgjRfw' },
+      { title: '1999 ft. Troye Sivan', artist: 'Charli XCX', url: 'https://www.youtube.com/watch?v=6-v1b9waHWY' },
+      { title: 'Royals', artist: 'Lorde', url: 'https://www.youtube.com/watch?v=nlcIKh6sBtc' },
+      { title: 'Green Light', artist: 'Lorde', url: 'https://www.youtube.com/watch?v=dHKSMd2DGTE' },
+      { title: 'Team', artist: 'Lorde', url: 'https://www.youtube.com/watch?v=b_my3GIEOeo' },
+      { title: 'Tennis Court', artist: 'Lorde', url: 'https://www.youtube.com/watch?v=oHg3bG5PG10' },
+      { title: 'Ribs', artist: 'Lorde', url: 'https://www.youtube.com/watch?v=7I4Td5gjTeo' },
+      { title: 'Liability', artist: 'Lorde', url: 'https://www.youtube.com/watch?v=o_v9MY_FMcw' },
+      { title: 'Writer in the Dark', artist: 'Lorde', url: 'https://www.youtube.com/watch?v=QgbUxGZeIJU' },
+      { title: 'Perfect Places', artist: 'Lorde', url: 'https://www.youtube.com/watch?v=lP7Y1FgdDus' },
+      { title: 'Solar Power', artist: 'Lorde', url: 'https://www.youtube.com/watch?v=QNsGPgMGDsc' },
+      { title: 'No Idea', artist: 'Don Toliver', url: 'https://www.youtube.com/watch?v=_hLepFKiHBc' },
+      { title: 'After Party', artist: 'Don Toliver', url: 'https://www.youtube.com/watch?v=_TOfKfyqIVk' },
+      { title: 'Lemonade ft. Internet Money, Gunna, Nav', artist: 'Don Toliver', url: 'https://www.youtube.com/watch?v=XJ3FiamR4EE' },
+      { title: 'Attitude', artist: 'Don Toliver', url: 'https://www.youtube.com/watch?v=R9PwECJFRCI' },
+      { title: 'Way Big', artist: 'Don Toliver', url: 'https://www.youtube.com/watch?v=ZrHxqiaB1NM' },
+      { title: 'Do It Right', artist: 'Don Toliver', url: 'https://www.youtube.com/watch?v=xLyJ1nqSAT0' },
+      { title: 'Bandit', artist: 'Don Toliver', url: 'https://www.youtube.com/watch?v=rKqE96YXMTY' },
+      { title: 'Happy Ending', artist: 'Don Toliver', url: 'https://www.youtube.com/watch?v=pU2S7Qj3MBQ' },
+      { title: "Can't Say ft. Don Toliver", artist: 'Travis Scott', url: 'https://www.youtube.com/watch?v=dU8SLCzgCBM' },
+      { title: '4 Me', artist: 'Don Toliver', url: 'https://www.youtube.com/watch?v=8kdp5UdEoLs' },
+      { title: 'Love Me Like You Do', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=AJtDXIazrMo' },
+      { title: 'Burn', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=CgyepPEBkDY' },
+      { title: 'Lights', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=ckFAKsxfMKE' },
+      { title: 'Starry Eyed', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=7m_GNkRhBkQ' },
+      { title: 'Anything Could Happen', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=sLDrMvFOOOo' },
+      { title: 'On My Mind', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=LlOvLDXQsZA' },
+      { title: 'How Long Will I Love You', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=N2K_XONNLsQ' },
+      { title: 'Your Song', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=JvKTrPkLF-0' },
+      { title: 'Goodness Gracious', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=PQ_fFknIVPs' },
+      { title: 'Miracle ft. Calvin Harris', artist: 'Ellie Goulding', url: 'https://www.youtube.com/watch?v=n9MKH8pEbLU' },
+      { title: 'Habits (Stay High)', artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=7V3p6-9q-Xw' },
+      { title: 'Talking Body', artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=FqMNMSmMv9A' },
+      { title: 'Cool Girl', artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=NkBmBVJTBDI' },
+      { title: 'Disco Tits', artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=FsVqpAGGBCo' },
+      { title: 'No One Dies From Love', artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=P8bRJNIFo5E' },
+      { title: 'How Long', artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=I47ZMV1aSzA' },
+      { title: "Glad He's Gone", artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=SUnWKLDilIc' },
+      { title: '2 Die 4', artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=AoWzAe8JYWM' },
+      { title: 'Borderline', artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=cOJHJJW0GVE' },
+      { title: 'Timebomb', artist: 'Tove Lo', url: 'https://www.youtube.com/watch?v=kcEqPL7W6SA' },
+      { title: 'All I Want for Christmas Is You', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=yXQViqx6GMY' },
+      { title: 'We Belong Together', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=OVQ3UlvBCKk' },
+      { title: 'Hero', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=0IA3ZvCkRkQ' },
+      { title: 'Fantasy', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=TDkhl-CgETg' },
+      { title: 'Emotions', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=N9K6j88C0cU' },
+      { title: 'Shake It Off', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=r8dUfGMVgq0' },
+      { title: 'Obsessed', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=VmGFi2cBBqk' },
+      { title: 'Always Be My Baby', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=LfRDFTvSv8g' },
+      { title: 'Heartbreaker', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=8Qr87jRMjWw' },
+      { title: 'Dreamlover', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=YJqIX59gMWg' },
+      { title: 'Body ft. brando', artist: 'Loud Luxury', url: 'https://www.youtube.com/watch?v=Q9oPGCmFnWY' },
+      { title: 'Love No More ft. anders', artist: 'Loud Luxury', url: 'https://www.youtube.com/watch?v=U6sIUZGlRBo' },
+      { title: 'Nights Like This', artist: 'Loud Luxury', url: 'https://www.youtube.com/watch?v=TfHiFmBLLXE' },
+      { title: 'Closer to Heaven ft. Josh Cumbee', artist: 'Loud Luxury', url: 'https://www.youtube.com/watch?v=T3qgTxuQeog' },
+      { title: "I'm Not Alright ft. Bryce Vine", artist: 'Loud Luxury', url: 'https://www.youtube.com/watch?v=L4jmgFMJGmM' },
+      { title: 'Easy Love', artist: 'Loud Luxury', url: 'https://www.youtube.com/watch?v=6D8ZBmuJWAU' },
+      { title: 'Remind Me', artist: 'Loud Luxury', url: 'https://www.youtube.com/watch?v=Sji-4J7P_eQ' },
+      { title: 'Cold Sweat', artist: 'Loud Luxury', url: 'https://www.youtube.com/watch?v=JDG0D-gZM7s' },
+      { title: 'Hungry Like the Wolf', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=oOg5n7tDsHs' },
+      { title: 'Rio', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=4sryHelvNCw' },
+      { title: 'Girls on Film', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=9dVyiVyTNqc' },
+      { title: 'The Reflex', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=4BZMnLMbqns' },
+      { title: 'A View to a Kill', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=BI5BIRNClzY' },
+      { title: 'Ordinary World', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=C3iMqcPIiyM' },
+      { title: 'Come Undone', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=5GS9q5aBpOI' },
+      { title: 'Save a Prayer', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=3MBqKbHJQ1A' },
+      { title: 'Notorious', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=oWRSgLhNnag' },
+      { title: 'Wild Boys', artist: 'Duran Duran', url: 'https://www.youtube.com/watch?v=gRK3MpUN12I' },
+      { title: 'Go Your Own Way', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=6ul-cZyuYq4' },
+      { title: 'The Chain', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=5IHeTKFRVMQ' },
+      { title: 'Dreams', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=mrZRURcb1cM' },
+      { title: 'Everywhere', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=zRNJHBOUBgI' },
+      { title: 'Landslide', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=WM7-PYtXtJM' },
+      { title: 'Gold Dust Woman', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=vd0jRLRcpY4' },
+      { title: 'Rhiannon', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=SMSEBCiJkEE' },
+      { title: 'Little Lies', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=E-t3n9gN_5s' },
+      { title: 'Sara', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=KMX8DBdGrpo' },
+      { title: 'Gypsy', artist: 'Fleetwood Mac', url: 'https://www.youtube.com/watch?v=4lGCFHBF6N0' },
+      { title: 'Heat Waves', artist: 'Glass Animals', url: 'https://www.youtube.com/watch?v=mRD0-GxqHVo' },
+      { title: 'Gooey', artist: 'Glass Animals', url: 'https://www.youtube.com/watch?v=eBG7P-K3r1A' },
+      { title: 'Life Itself', artist: 'Glass Animals', url: 'https://www.youtube.com/watch?v=R6VTfHvRyQs' },
+      { title: 'Tokyo Drifting ft. Denzel Curry', artist: 'Glass Animals', url: 'https://www.youtube.com/watch?v=ZvZiOmPNaYo' },
+      { title: 'Season 2 Episode 3', artist: 'Glass Animals', url: 'https://www.youtube.com/watch?v=PCFQX3DnDCo' },
+      { title: 'Black Mambo', artist: 'Glass Animals', url: 'https://www.youtube.com/watch?v=P8oLMF0UMJo' },
+      { title: 'Pork Soda', artist: 'Glass Animals', url: 'https://www.youtube.com/watch?v=IxOWbIlxLp0' },
+      { title: 'I Gotta Feeling', artist: 'The Black Eyed Peas', url: 'https://www.youtube.com/watch?v=uSD4vsh1zDA' },
+      { title: 'Where Is the Love?', artist: 'The Black Eyed Peas', url: 'https://www.youtube.com/watch?v=WpYeekQkAdc' },
+      { title: "Let's Get It Started", artist: 'The Black Eyed Peas', url: 'https://www.youtube.com/watch?v=IKqV7DB8Iwg' },
+      { title: 'Boom Boom Pow', artist: 'The Black Eyed Peas', url: 'https://www.youtube.com/watch?v=ddnAtq9HvIQ' },
+      { title: 'My Humps', artist: 'The Black Eyed Peas', url: 'https://www.youtube.com/watch?v=usiPcx7p7CY' },
+      { title: 'Redbone', artist: 'Childish Gambino', url: 'https://www.youtube.com/watch?v=Kp7eSUU9oy8' },
+      { title: 'This Is America', artist: 'Childish Gambino', url: 'https://www.youtube.com/watch?v=VYOjWnS4cMY' },
+      { title: '3005', artist: 'Childish Gambino', url: 'https://www.youtube.com/watch?v=q5j5pDqFa3Q' },
+      { title: 'Heartbeat', artist: 'Childish Gambino', url: 'https://www.youtube.com/watch?v=4ViFpRXNh0I' },
+      { title: 'Sober', artist: 'Childish Gambino', url: 'https://www.youtube.com/watch?v=gGT-5I9EjAI' },
+      { title: 'Me and Your Mama', artist: 'Childish Gambino', url: 'https://www.youtube.com/watch?v=aBPHFeyE5Po' },
+      { title: 'Need You Tonight', artist: 'INXS', url: 'https://www.youtube.com/watch?v=cNekHZCmyXQ' },
+      { title: 'Never Tear Us Apart', artist: 'INXS', url: 'https://www.youtube.com/watch?v=scNmC2CTSSM' },
+      { title: 'Devil Inside', artist: 'INXS', url: 'https://www.youtube.com/watch?v=FtHdGMVTh4c' },
+      { title: 'New Sensation', artist: 'INXS', url: 'https://www.youtube.com/watch?v=MLRSBfZFrD4' },
+      { title: "Don't Change", artist: 'INXS', url: 'https://www.youtube.com/watch?v=MeRmq4HPdHY' },
+      { title: 'Somebody Else', artist: 'The 1975', url: 'https://www.youtube.com/watch?v=aBFYMnHJaYc' },
+      { title: 'The Sound', artist: 'The 1975', url: 'https://www.youtube.com/watch?v=W14wMCOJCiM' },
+      { title: 'Chocolate', artist: 'The 1975', url: 'https://www.youtube.com/watch?v=6CXJSPZDvFE' },
+      { title: 'Sex', artist: 'The 1975', url: 'https://www.youtube.com/watch?v=1_cK6bwMFDM' },
+      { title: "She's American", artist: 'The 1975', url: 'https://www.youtube.com/watch?v=jIvPDIIRLq8' },
+      { title: 'Robbers', artist: 'The 1975', url: 'https://www.youtube.com/watch?v=TfBOB4g_XIs' },
+      { title: '10% ft. Kali Uchis', artist: 'Kaytranada', url: 'https://www.youtube.com/watch?v=9ZpDJMJFGDs' },
+      { title: 'Chances ft. Vic Mensa', artist: 'Kaytranada', url: 'https://www.youtube.com/watch?v=3HBr7EWvJ_k' },
+      { title: "You're the One ft. Syd", artist: 'Kaytranada', url: 'https://www.youtube.com/watch?v=_glfiqnGBiE' },
+      { title: 'Freefall ft. Channel Tres', artist: 'Kaytranada', url: 'https://www.youtube.com/watch?v=vWdJ0iGXwLo' },
+      { title: 'INTIMIDATED ft. H.E.R.', artist: 'Kaytranada', url: 'https://www.youtube.com/watch?v=i7v5GwQrGlQ' },
+      { title: 'Black Out Days', artist: 'Phantogram', url: 'https://www.youtube.com/watch?v=GsMFrIVxnCI' },
+      { title: "When I'm Small", artist: 'Phantogram', url: 'https://www.youtube.com/watch?v=Xe3kHtjTl3k' },
+      { title: "You Don't Get Me High Anymore", artist: 'Phantogram', url: 'https://www.youtube.com/watch?v=k5JBJ6FflEA' },
+      { title: 'Fall in Love', artist: 'Phantogram', url: 'https://www.youtube.com/watch?v=TNiWpvKz1oY' },
+      { title: 'Bleu (Wildfire)', artist: 'Fred Again', url: 'https://www.youtube.com/watch?v=lFCGvR_HVcI' },
+      { title: 'Delilah (Pull Me Out of This)', artist: 'Fred Again', url: 'https://www.youtube.com/watch?v=lbnYuRQKOe4' },
+      { title: 'Kyle (I Found You)', artist: 'Fred Again', url: 'https://www.youtube.com/watch?v=cFIBT1WUIAI' },
+      { title: 'Marea (We\'ve Lost Dancing)', artist: 'Fred Again', url: 'https://www.youtube.com/watch?v=4e0DomCOVgA' },
+      { title: 'Turn On the Lights again..', artist: 'Fred Again', url: 'https://www.youtube.com/watch?v=c77XCzLJPz8' },
+      { title: 'Jungle ft. Skrillex & Four Tet', artist: 'Fred Again', url: 'https://www.youtube.com/watch?v=n2D-6SRjYbI' },
+      { title: 'Mine', artist: 'Slayyyter', url: 'https://www.youtube.com/watch?v=7dkNwsITGfQ' },
+      { title: 'Ting Tong', artist: 'Slayyyter', url: 'https://www.youtube.com/watch?v=mJLxEU1isgk' },
+      { title: 'Clouds', artist: 'Slayyyter', url: 'https://www.youtube.com/watch?v=UCaHhDJyblU' },
+      { title: 'BFF', artist: 'Slayyyter', url: 'https://www.youtube.com/watch?v=5jyuvCGe3bQ' },
+      { title: 'Self Destruct', artist: 'Slayyyter', url: 'https://www.youtube.com/watch?v=o2iGqXS91YA' },
+      { title: 'drivers license', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=ZmDBbnmKpqQ' },
+      { title: 'good 4 u', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=gNi_6U5Pm_o' },
+      { title: 'vampire', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=RlPNh_PBZb4' },
+      { title: 'deja vu', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=cii6ruuycQA' },
+      { title: 'brutal', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=mfLeRHmkGCE' },
+      { title: 'traitor', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=0FB2EoKTK_Q' },
+      { title: 'bad idea right?', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=q2ioakxFGFo' },
+      { title: 'Kill Bill', artist: 'SZA', url: 'https://www.youtube.com/watch?v=E9l_iSSTqBY' },
+      { title: 'Good Days', artist: 'SZA', url: 'https://www.youtube.com/watch?v=KQ4QNicoKEM' },
+      { title: 'Snooze', artist: 'SZA', url: 'https://www.youtube.com/watch?v=jKxOBxWMGT8' },
+      { title: 'Love Galore ft. Travis Scott', artist: 'SZA', url: 'https://www.youtube.com/watch?v=JxFdv5QQPGQ' },
+      { title: 'Saturn', artist: 'SZA', url: 'https://www.youtube.com/watch?v=n-kGlkQC0H4' },
+      { title: 'The Weekend', artist: 'SZA', url: 'https://www.youtube.com/watch?v=LnuFwMUiGws' },
+      { title: 'Nobody Gets Me', artist: 'SZA', url: 'https://www.youtube.com/watch?v=l6vSnNXl5GU' },
+      { title: 'Levitating', artist: 'Dua Lipa', url: 'https://www.youtube.com/watch?v=TUVcZfQe-Kw' },
+      { title: "Don't Start Now", artist: 'Dua Lipa', url: 'https://www.youtube.com/watch?v=oygrmJFKYZY' },
+      { title: 'Physical', artist: 'Dua Lipa', url: 'https://www.youtube.com/watch?v=9HDEHj2yzew' },
+      { title: 'New Rules', artist: 'Dua Lipa', url: 'https://www.youtube.com/watch?v=k2qgadSvNyU' },
+      { title: 'Break My Heart', artist: 'Dua Lipa', url: 'https://www.youtube.com/watch?v=Nj2U6rhnucI' },
+      { title: 'One Kiss ft. Calvin Harris', artist: 'Dua Lipa', url: 'https://www.youtube.com/watch?v=PfsFAx3zpCk' },
+      { title: 'Cold Heart ft. Elton John', artist: 'Dua Lipa', url: 'https://www.youtube.com/watch?v=C-V5LkRd588' },
+      { title: 'IDGAF', artist: 'Dua Lipa', url: 'https://www.youtube.com/watch?v=E07s5ZYygMg' },
+      { title: 'Me Porto Bonito ft. Chencho Corleone', artist: 'Bad Bunny', url: 'https://www.youtube.com/watch?v=L-B0w-TbkLo' },
+      { title: 'Tití Me Preguntó', artist: 'Bad Bunny', url: 'https://www.youtube.com/watch?v=r7R__uG9VxA' },
+      { title: 'Dakiti ft. Jhay Cortez', artist: 'Bad Bunny', url: 'https://www.youtube.com/watch?v=G8PckFQlZ04' },
+      { title: 'Yonaguni', artist: 'Bad Bunny', url: 'https://www.youtube.com/watch?v=3PQ7mfDxBPQ' },
+      { title: 'MÍA ft. Drake', artist: 'Bad Bunny', url: 'https://www.youtube.com/watch?v=OiTGCm2bGNI' },
+      { title: 'Moscow Mule', artist: 'Bad Bunny', url: 'https://www.youtube.com/watch?v=v29QUiOMzL4' },
+      { title: 'Ojitos Lindos ft. Bomba Estéreo', artist: 'Bad Bunny', url: 'https://www.youtube.com/watch?v=S9O6hTR43cM' },
+      { title: 'La Noche de Anoche ft. Rosalía', artist: 'Bad Bunny', url: 'https://www.youtube.com/watch?v=2e7NlzEtEjk' },
+      { title: 'Sugar', artist: 'Maroon 5', url: 'https://www.youtube.com/watch?v=09R8_2nJtjg' },
+      { title: 'She Will Be Loved', artist: 'Maroon 5', url: 'https://www.youtube.com/watch?v=CyvgaFDCHsQ' },
+      { title: 'Girls Like You ft. Cardi B', artist: 'Maroon 5', url: 'https://www.youtube.com/watch?v=aJOTlE1K90k' },
+      { title: 'Moves Like Jagger ft. Christina Aguilera', artist: 'Maroon 5', url: 'https://www.youtube.com/watch?v=iEPTlhBmwRg' },
+      { title: 'Payphone ft. Wiz Khalifa', artist: 'Maroon 5', url: 'https://www.youtube.com/watch?v=KRaWnd3LJms' },
+      { title: 'Animals', artist: 'Maroon 5', url: 'https://www.youtube.com/watch?v=qpgTC9MDx1o' },
+      { title: 'Shape of You', artist: 'Ed Sheeran', url: 'https://www.youtube.com/watch?v=JGwWNGJdvx8' },
+      { title: 'Thinking Out Loud', artist: 'Ed Sheeran', url: 'https://www.youtube.com/watch?v=lp-EO5I60KA' },
+      { title: 'Perfect', artist: 'Ed Sheeran', url: 'https://www.youtube.com/watch?v=2Vv-BfVoq4g' },
+      { title: 'Photograph', artist: 'Ed Sheeran', url: 'https://www.youtube.com/watch?v=nSDgHBxUbVQ' },
+      { title: 'Bad Habits', artist: 'Ed Sheeran', url: 'https://www.youtube.com/watch?v=orJSJGHjBLI' },
+      { title: 'Say So', artist: 'Doja Cat', url: 'https://www.youtube.com/watch?v=pok8H_KF1FA' },
+      { title: 'Kiss Me More ft. SZA', artist: 'Doja Cat', url: 'https://www.youtube.com/watch?v=0EEvuaHZdFw' },
+      { title: 'Need to Know', artist: 'Doja Cat', url: 'https://www.youtube.com/watch?v=XPMCwD_BuiU' },
+      { title: 'Streets', artist: 'Doja Cat', url: 'https://www.youtube.com/watch?v=gGNnttsSBmk' },
+      { title: 'Paint the Town Red', artist: 'Doja Cat', url: 'https://www.youtube.com/watch?v=O4o8TeqKhgY' },
+      { title: 'Woman', artist: 'Doja Cat', url: 'https://www.youtube.com/watch?v=HKEzAVGLqjw' },
+      { title: 'Rockstar ft. 21 Savage', artist: 'Post Malone', url: 'https://www.youtube.com/watch?v=UceaB4D0jpo' },
+      { title: 'Circles', artist: 'Post Malone', url: 'https://www.youtube.com/watch?v=wXhTHyIgQ_U' },
+      { title: 'Sunflower ft. Swae Lee', artist: 'Post Malone', url: 'https://www.youtube.com/watch?v=ApXoWvfEYVU' },
+      { title: 'White Iverson', artist: 'Post Malone', url: 'https://www.youtube.com/watch?v=Dpk4HqULJVA' },
+      { title: 'Congratulations ft. Quavo', artist: 'Post Malone', url: 'https://www.youtube.com/watch?v=SC4xMk98Pdc' },
+      { title: 'Better Now', artist: 'Post Malone', url: 'https://www.youtube.com/watch?v=bpOSxM0hbo8' },
+      { title: 'Praise the Lord ft. Skepta', artist: 'ASAP Rocky', url: 'https://www.youtube.com/watch?v=HVZN5aHBx5k' },
+      { title: 'Fukk Sleep ft. FKA twigs', artist: 'ASAP Rocky', url: 'https://www.youtube.com/watch?v=NKiJ0NQJQpI' },
+      { title: 'Goldie', artist: 'ASAP Rocky', url: 'https://www.youtube.com/watch?v=wd3DXnpPJco' },
+      { title: 'Fashion Killa', artist: 'ASAP Rocky', url: 'https://www.youtube.com/watch?v=YgNF5GXnzO8' },
+      { title: 'L$D', artist: 'ASAP Rocky', url: 'https://www.youtube.com/watch?v=B9OkFPHhNUc' },
+      { title: 'Do I Wanna Know?', artist: 'Arctic Monkeys', url: 'https://www.youtube.com/watch?v=bpOSxM0hbo8' },
+      { title: 'R U Mine?', artist: 'Arctic Monkeys', url: 'https://www.youtube.com/watch?v=UuFY0SQfzH4' },
+      { title: '505', artist: 'Arctic Monkeys', url: 'https://www.youtube.com/watch?v=Q8mUIqOeStg' },
+      { title: "Why'd You Only Call Me When You're High?", artist: 'Arctic Monkeys', url: 'https://www.youtube.com/watch?v=RJAO5eoI3Y4' },
+      { title: 'Fluorescent Adolescent', artist: 'Arctic Monkeys', url: 'https://www.youtube.com/watch?v=l9dsiy38B7s' },
+      { title: 'Arabella', artist: 'Arctic Monkeys', url: 'https://www.youtube.com/watch?v=ZvJmJm4MSRY' },
+      { title: 'Never Be Like You ft. Kai', artist: 'Flume', url: 'https://www.youtube.com/watch?v=Ly7uj0JwgKg' },
+      { title: 'Say It ft. Tove Lo', artist: 'Flume', url: 'https://www.youtube.com/watch?v=H1IfHvofMkw' },
+      { title: 'Holdin On', artist: 'Flume', url: 'https://www.youtube.com/watch?v=QdoGN4kMwqw' },
+      { title: 'The Difference ft. Toro y Moi', artist: 'Flume', url: 'https://www.youtube.com/watch?v=i2v-wr_9ZB0' },
+      { title: 'Stupid Girl', artist: 'Garbage', url: 'https://www.youtube.com/watch?v=YEHDiBEMkDc' },
+      { title: 'Only Happy When It Rains', artist: 'Garbage', url: 'https://www.youtube.com/watch?v=vN4HYnKZxZo' },
+      { title: 'Queer', artist: 'Garbage', url: 'https://www.youtube.com/watch?v=Jig9JLcMlZs' },
+      { title: 'Push It', artist: 'Garbage', url: 'https://www.youtube.com/watch?v=rOj5INYX5-Y' },
+      { title: 'Special', artist: 'Garbage', url: 'https://www.youtube.com/watch?v=dC7BEFpRY4c' },
+      { title: 'Alaska', artist: 'Maggie Rogers', url: 'https://www.youtube.com/watch?v=mMmkUFCOFpM' },
+      { title: 'Light On', artist: 'Maggie Rogers', url: 'https://www.youtube.com/watch?v=MkH41RL5TVA' },
+      { title: 'Fallingwater', artist: 'Maggie Rogers', url: 'https://www.youtube.com/watch?v=S4mR7bjx8_I' },
+      { title: 'Burning', artist: 'Maggie Rogers', url: 'https://www.youtube.com/watch?v=4ItZQkj3BTY' },
+      { title: 'Overnight', artist: 'Maggie Rogers', url: 'https://www.youtube.com/watch?v=fSUaluLAVTI' },
+      { title: 'HUMBLE.', artist: 'Kendrick Lamar', url: 'https://www.youtube.com/watch?v=tvTRZJ-4EyI' },
+      { title: 'Not Like Us', artist: 'Kendrick Lamar', url: 'https://www.youtube.com/watch?v=T6eK-2OQtew' },
+      { title: 'DNA.', artist: 'Kendrick Lamar', url: 'https://www.youtube.com/watch?v=NLCR3-h8LiA' },
+      { title: 'Swimming Pools (Drank)', artist: 'Kendrick Lamar', url: 'https://www.youtube.com/watch?v=eHe3cMgbIlI' },
+      { title: 'Bitch Don\'t Kill My Vibe', artist: 'Kendrick Lamar', url: 'https://www.youtube.com/watch?v=6UN3EBGSiXM' },
+      { title: 'Alright', artist: 'Kendrick Lamar', url: 'https://www.youtube.com/watch?v=Z-48u_uWMHY' },
+      { title: 'Mask Off', artist: 'Future', url: 'https://www.youtube.com/watch?v=QNFNF_oGpbY' },
+      { title: 'Life Is Good ft. Drake', artist: 'Future', url: 'https://www.youtube.com/watch?v=WNiHnwdBZXM' },
+      { title: 'March Madness', artist: 'Future', url: 'https://www.youtube.com/watch?v=rJxoM-tpjkc' },
+      { title: 'Jumpman ft. Drake', artist: 'Future', url: 'https://www.youtube.com/watch?v=7HIZWDULQLE' },
+      { title: 'Too Many Nights ft. Metro Boomin & Don Toliver', artist: 'Future', url: 'https://www.youtube.com/watch?v=c49G5pWPEJw' },
+      { title: 'Stronger', artist: 'Kanye West', url: 'https://www.youtube.com/watch?v=PsO6ZnUZI0g' },
+      { title: 'Gold Digger ft. Jamie Foxx', artist: 'Kanye West', url: 'https://www.youtube.com/watch?v=6vwNcNOTVzY' },
+      { title: 'Runaway ft. Pusha T', artist: 'Kanye West', url: 'https://www.youtube.com/watch?v=Bm5iA4Zupek' },
+      { title: 'Power', artist: 'Kanye West', url: 'https://www.youtube.com/watch?v=L53gjP-TtGE' },
+      { title: 'Flashing Lights', artist: 'Kanye West', url: 'https://www.youtube.com/watch?v=ila-hAUfKMI' },
+      { title: 'Heartless', artist: 'Kanye West', url: 'https://www.youtube.com/watch?v=Co0tTeuUVhU' },
+      { title: 'All of the Lights', artist: 'Kanye West', url: 'https://www.youtube.com/watch?v=HAfFfqiYLp0' },
+      { title: 'Jesus Walks', artist: 'Kanye West', url: 'https://www.youtube.com/watch?v=MYF7H_fpc-g' },
+      { title: 'A Milli', artist: 'Lil Wayne', url: 'https://www.youtube.com/watch?v=xSUT5d2OQXQ' },
+      { title: 'Lollipop', artist: 'Lil Wayne', url: 'https://www.youtube.com/watch?v=KjRmDTE0EmA' },
+      { title: 'How to Love', artist: 'Lil Wayne', url: 'https://www.youtube.com/watch?v=A-9JXBaYnlM' },
+      { title: 'Mirror ft. Bruno Mars', artist: 'Lil Wayne', url: 'https://www.youtube.com/watch?v=RHBKIkUVP6I' },
+      { title: 'Decode', artist: 'Paramore', url: 'https://www.youtube.com/watch?v=Xwk4x_3Ul0Q' },
+      { title: 'Ignorance', artist: 'Paramore', url: 'https://www.youtube.com/watch?v=LzYKZ2_T_X4' },
+      { title: 'Still Into You', artist: 'Paramore', url: 'https://www.youtube.com/watch?v=MbhOPKKNFr4' },
+      { title: 'Misery Business', artist: 'Paramore', url: 'https://www.youtube.com/watch?v=aCyGvGEtOwc' },
+      { title: "Ain't It Fun", artist: 'Paramore', url: 'https://www.youtube.com/watch?v=sBuDgJMYE9c' },
+      { title: 'Hard Times', artist: 'Paramore', url: 'https://www.youtube.com/watch?v=AEB6ibtdPZc' },
+      { title: 'One Dance ft. WizKid & Kyla', artist: 'Drake', url: 'https://www.youtube.com/watch?v=DRS_PpOrUZ4' },
+      { title: 'Hotline Bling', artist: 'Drake', url: 'https://www.youtube.com/watch?v=uxpDa-c-4Mc' },
+      { title: "God's Plan", artist: 'Drake', url: 'https://www.youtube.com/watch?v=xpVfcZ0ZcFM' },
+      { title: 'Started from the Bottom', artist: 'Drake', url: 'https://www.youtube.com/watch?v=RubDiv3TRNY' },
+      { title: 'Nice for What', artist: 'Drake', url: 'https://www.youtube.com/watch?v=U9BwfkZoU3E' },
+      { title: 'Passionfruit', artist: 'Drake', url: 'https://www.youtube.com/watch?v=PON6E4b4CG0' },
+      { title: 'Attention', artist: 'Charlie Puth', url: 'https://www.youtube.com/watch?v=nfs8NYg7yQM' },
+      { title: 'See You Again ft. Wiz Khalifa', artist: 'Charlie Puth', url: 'https://www.youtube.com/watch?v=RgKAFK5djSk' },
+      { title: "We Don't Talk Anymore ft. Selena Gomez", artist: 'Charlie Puth', url: 'https://www.youtube.com/watch?v=0z6P_Z6YPTU' },
+      { title: 'Dancing On My Own', artist: 'Robyn', url: 'https://www.youtube.com/watch?v=CcNo3a1LFhs' },
+      { title: 'Call Your Girlfriend', artist: 'Robyn', url: 'https://www.youtube.com/watch?v=EjUoSEBy2KA' },
+      { title: 'Honey', artist: 'Robyn', url: 'https://www.youtube.com/watch?v=vRDMBFBnxJQ' },
+      { title: 'Missing U', artist: 'Robyn', url: 'https://www.youtube.com/watch?v=yJrSJFP_pA4' },
+      { title: 'Indestructible', artist: 'Robyn', url: 'https://www.youtube.com/watch?v=7txMoImKEEE' },
+      { title: 'you broke me first', artist: 'Tate McRae', url: 'https://www.youtube.com/watch?v=dVMFMFKP_ik' },
+      { title: 'greedy', artist: 'Tate McRae', url: 'https://www.youtube.com/watch?v=K0E3RENYKpU' },
+      { title: 'exes', artist: 'Tate McRae', url: 'https://www.youtube.com/watch?v=EFtSFBJXXDQ' },
+      { title: "she's all i wanna be", artist: 'Tate McRae', url: 'https://www.youtube.com/watch?v=9dI3mcCHzBE' },
+      { title: '3 Strikes', artist: 'Terror Jr', url: 'https://www.youtube.com/watch?v=ZeQ4q25gxcY' },
+      { title: 'Come First', artist: 'Terror Jr', url: 'https://www.youtube.com/watch?v=xHMJMkpX9XQ' },
+      { title: 'Sugar', artist: 'Terror Jr', url: 'https://www.youtube.com/watch?v=c9G-eIi5-S8' },
+      { title: 'Sad Sad Girl', artist: 'Terror Jr', url: 'https://www.youtube.com/watch?v=c_K_4_k69yM' },
+      { title: 'Enemies', artist: 'Terror Jr', url: 'https://www.youtube.com/watch?v=0P-fRb2h5nE' },
+    ]
+  },
+
+  'bbc-radio': {
+    id: 'bbc-radio',
+    tag: 'Channel 03',
+    name: 'BBC Radio Dramas',
+    desc: 'Classic and contemporary BBC Radio plays. Thrillers, mysteries, comedies, and literary adaptations — all audio drama at its finest.',
+    videos: [
+      { title: 'The Decoy', artist: 'BBC Radio', url: 'https://youtu.be/JSTV7JbDEQI', desc: 'A thriller — a man is plucked from the factory floor and groomed by the State as a body double.' },
+      { title: 'A Fare to Remember', artist: 'BBC Radio', url: 'https://youtu.be/vfAmkI4H7Ak', desc: "When London cabbie Tony picks up a fare, the journey takes him a bit too close to home." },
+      { title: 'Wishing Well', artist: 'BBC Radio', url: 'https://youtu.be/Egxhhn7jDU4', desc: 'A chilling tale of what happens to Sarah after she breaks down on the motorway and takes shelter with a couple who have sinister designs on her.' },
+      { title: "Nightingale's Defence", artist: 'BBC Radio', url: 'https://youtu.be/_Pf3TnwSbMs', desc: "From abject failure as a computer suitor to a decision to betray one's country — let me explain." },
+      { title: 'The Late Departure', artist: 'BBC Radio', url: 'https://youtu.be/owftDqS_zY0', desc: 'A workaholic misses his train home — and slowly realizes those around him act very strangely.' },
+      { title: 'Human Resources', artist: 'BBC Radio', url: 'https://youtu.be/deYTv79mZeA', desc: "A telesales drone receives a call from a girl screaming for help — and can't let it go." },
+      { title: 'Against the Grain', artist: 'BBC Radio', url: 'https://youtu.be/GLPUlOsIt40', desc: "A journalist interviews a reclusive chef in Perigord — her experiences lead her to contemplate a whole new way of life." },
+      { title: 'The Night House', artist: 'BBC Radio', url: 'https://youtu.be/-RSFLDbIuKY', desc: 'A young bride moves into a former school and starts sensing its previous tragic events.' },
+      { title: 'Double Trouble', artist: 'BBC Radio', url: 'https://youtu.be/7VkfyDf43v0', desc: 'Four heavily pregnant friends form a darts team. Can they win before their due dates?' },
+      { title: "Dead Man's Suit", artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=EPnnUJ2mrAQ', desc: 'A strange loner buys a suit in a charity shop and it changes his life entirely.' },
+      { title: 'The Artist Is Thinking', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=LCqUZUT3ISg', desc: 'A young art historian challenges a reclusive artist — and he is obliged to take evasive action.' },
+      { title: 'Absent in the Spring – Agatha Christie', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=KpdH5XiRKGk', desc: 'A rare non-crime Christie: Joan Scudamore stranded at a Mesopotamian way station in 1934.' },
+      { title: 'The Green-Eyed Monster – Agatha Raisin', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=WwlqaU13VNE', desc: 'Agatha Raisin investigates jealousy and murder in the Cotswolds.' },
+      { title: 'The Murderous Marriage – Agatha Raisin', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=tSaWF81VNys', desc: "Agatha Raisin's wedding day turns deadly — Penelope Keith stars." },
+      { title: 'Fools Rush In – Coleman & Astor', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=rRiRzyX3r0E', desc: 'Classic BBC Radio crime drama featuring sleuths Coleman and Astor on a dangerous case.' },
+      { title: 'Coffin Scarcely Used – Inspector Purbright', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=c5Xzfjdlnko', desc: 'Inspector Purbright investigates a mysterious death in the quirky English town of Flaxborough.' },
+      { title: 'Charity Ends at Home – Inspector Purbright', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=4T0IQq6YRRg', desc: 'Purbright untangles a suspicious charity in the fog-shrouded streets of Flaxborough.' },
+      { title: 'The Naked Nuns – Inspector Purbright', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=MAT5mEh1cZw', desc: 'Purbright navigates a darkly comic Flaxborough mystery with an unlikely convent connection.' },
+      { title: 'A Bump in the Night – Inspector Purbright', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=clMbobNM6ec', desc: 'A mysterious late-night incident draws Purbright into a twisting investigation.' },
+      { title: "The Librarian's Final Checkout – Inspector Purbright", artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=0FPSKR77mm8', desc: "Flaxborough's librarian is found dead — Purbright must decode her final cryptic clue." },
+      { title: 'Miss Marple: The Case of the Perfect Maid', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=ABZrrW234Og', desc: 'June Whitfield as Miss Marple investigating a dismissed maid and hidden household secrets.' },
+      { title: 'Miss Marple: Tape Measure Murder', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=EI_2OsPhlVo', desc: 'A fresh crime comes to St Mary Mead and Miss Marple picks up the thread.' },
+      { title: 'Miss Marple: Sanctuary', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=1mb0RlTht9I', desc: 'A dying stranger in a cathedral sets Miss Marple on a spellbinding trail.' },
+      { title: 'The Last Chapter – BBC Saturday Night Theatre', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=y1Qqe8PQL-U', desc: 'A celebrated author and a mysterious admirer play a dangerous game of minds.' },
+      { title: 'The Brighton Trade – BBC Saturday Night Theatre', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=wjC6gylNdng', desc: 'Secrets, surveillance, and betrayal on the English coast.' },
+      { title: 'Darkness at Pemberley', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=b20fIpa-u_s', desc: "T.H. White's mystery classic brought to life in this chilling BBC Radio production." },
+      { title: 'The Bridge – Vintage BBC Radio Time-Slip Mystery', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=XvtyiCaskM8', desc: 'Two timelines collide around a haunting tragedy and a dark secret that refuses to stay buried.' },
+      { title: 'The Storm – Murder Mystery', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=WZ0UYDKcmoc', desc: 'A gripping BBC Radio murder mystery set against the backdrop of a violent storm.' },
+      { title: 'The Blackpool Detective', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=OCgQOfBirko', desc: 'Ben Lomax, impetuous 29-year-old Blackpool detective — broadcast on BBC Radio 4 FM in 2001.' },
+      { title: 'A Decent British Murder', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=oNr6vw9qsh4', desc: "A darkly comic BBC Radio play on the peculiarly British fascination with a good murder." },
+      { title: 'An Unsuitable Job for a Woman – P.D. James', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=qfX6mRQaH5U', desc: 'Judi Bowker stars as PI Cordelia Gray summoned to investigate a young man\'s mysterious death.' },
+      { title: 'Deal with Murder – BBC Saturday Night Theatre', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=rWm5ZLiLFRs', desc: 'A classic BBC Saturday Night Theatre murder mystery play by Peter Cornish.' },
+      { title: 'The Letter of Last Resort', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=PwY9th-vmNY', desc: "Tense BBC Radio 4 drama exploring a Prime Minister's most consequential and secret decision." },
+      { title: 'Balance Brought Forward – R.D. Wingfield', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=-SLHi7pqpJQ', desc: 'A riveting 1974 BBC Radio 4 production from the creator of Inspector Frost.' },
+      { title: 'White Night – Ann Cleeves', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=6aIFAEMtU-o', desc: "Ann Cleeves' White Nights adapted for BBC Radio 4 — broadcast 2 July 2011." },
+      { title: 'The Maroon Cortina', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=zTsPE-NfWJo', desc: "Broadcast on BBC Radio 4's Saturday Night Theatre in 1984 — a sharp, witty single play." },
+      { title: 'Afternoons With Roger – Robert Shearman', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=8KCaLZgUSZY', desc: "Claire and Simon look forward to Roger's visits every Wednesday — until something changes." },
+      { title: 'A Shoebox of Snow – Julie Mayhew', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=CidDFHdCZHo', desc: "Julie Mayhew's BBC Radio 4 play, broadcast September 2011 — poignant and distinctive." },
+      { title: 'Figures – Colin Haydn Evans', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=uVLEW1501og', desc: "Ann sees a house and knows it must be hers — its dark past soon turns her world upside down." },
+      { title: 'Any Other Name – Ellen Dryden', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=oa4-3bIGxRc', desc: 'A compelling BBC Radio single play by Ellen Dryden, uploaded in 2024.' },
+      { title: 'Body on the Heath', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=yQJiBlHUhM4', desc: 'A BBC Radio drama mystery centred on a body discovered on the heath.' },
+      { title: 'Mrs M – David Campton', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=mgq-4xELooI', desc: 'Mrs Meadowsweet runs a guesthouse where guests are always happy — perhaps a little too happy.' },
+      { title: 'Cellar – R.D. Wingfield', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=okadpaRN4ek', desc: "A ghostly short play — a cellar bricked up by the previous owner hides secrets." },
+      { title: "Howl's Moving Castle", artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=4KxT7qm6Sg4', desc: "Diana Wynne Jones' beloved fantasy brought to life in this BBC Radio 4 full-cast dramatisation." },
+      { title: 'Foursome (Eve Myles)', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=c_XbLqxMYnQ', desc: 'Two couples, one evening — Eve Myles stars in this sharp BBC Radio 4 comedy drama.' },
+      { title: 'Turn Turn Turn by Sheila Hodgson', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=VBRD1aosXps', desc: 'Based on an idea by M.R. James. A cautionary and chilling tale of evil and witchcraft. BBC Radio 4, 1977.' },
+      { title: 'When Last I Saw You by Peter Whalley', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=pgCqE7Cyl9M', desc: 'Psychological thriller. Six years ago Jane was stabbed by a car thief. Now she spots him behind a hotel bar.' },
+      { title: 'The Hex by Gregory Evans', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=J034JhMxE5g', desc: 'Based on M.R. James\'s "Casting the Runes." A professor humiliates an occultist who gifts him a cursed book. BBC Radio 4, 1981.' },
+      { title: 'The Flanders Panel – Arturo Perez-Reverte', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=ku8Sjc8NZSQ', desc: 'Art restorer Julia discovers a hidden inscription in a 15th-century Flemish painting — "Who killed the knight?"' },
+      { title: 'Life Is a Dream – Shelagh Stephenson', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=n9tj6zyO4U0', desc: 'Sam Lazarus wakes in a parallel reality where he\'s married to his childhood sweetheart. BBC Radio 4 Afternoon Play, 2004.' },
+      { title: 'The July Ghost – A.S. Byatt', artist: 'BBC Radio', url: 'https://www.youtube.com/watch?v=lQDgySApLkM', desc: "A grieving lodger rents a room and begins seeing a boy in the garden — the landlady's son, killed two years prior." },
+    ]
+  },
+
+  'junghead': {
+    id: 'junghead',
+    tag: 'Channel 04',
+    name: 'Junghead',
+    desc: 'Carl Jung, archetypes, the shadow, and the unconscious. A deep dive into analytical psychology and what it means to know yourself.',
+    videos: [
+      { title: "Give Me 23 Minutes And You'll Never Suffer Again", artist: 'Junghead', url: 'https://www.youtube.com/watch?v=CrR7ftW1AQw', desc: "A deep dive into Jung's perspective on suffering and how understanding the psyche can lead to healing and awakening." },
+      { title: "Become Addicted To Yourself — Carl Jung's Most Powerful Idea", artist: 'Junghead', url: 'https://www.youtube.com/watch?v=K-a9W_Yd5lI', desc: 'Explores the "Participation Mystique" and Jung\'s framework for reclaiming psychic energy.' },
+      { title: 'Becoming Your True Self - The Psychology of Carl Jung', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=uRDy4M5jI-g', desc: 'An overview of the process of individuation — how to integrate the various parts of the self.' },
+      { title: '9 Life Lessons From Carl Jung', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=USZRjCBYOxc', desc: 'Discusses analytical psychology and practical ways to apply Jung\'s teachings to daily life.' },
+      { title: 'Jungian Archetypes in 10 Minutes', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=V8WuljiJFBI', desc: 'A concise breakdown of the four major archetypes: The Self, the Persona, the Shadow, and the Anima/Animus.' },
+      { title: 'The Red Book: The Divine Madness of Dr. Carl Jung', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=NM0GkVi0TSg', desc: "The story of Jung's descent into his own psyche and the creation of the legendary Liber Novus." },
+      { title: 'All The 12 Archetypes EXPLORED', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=dxzE0MgFk9U', desc: 'A comprehensive exploration of the 12 primary personality archetypes defined by Jungian theory.' },
+      { title: 'Carl Jung - How To Know Yourself Better', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=6DM4bxUmPCI', desc: '7 practical ways to understand your subconscious impulses, fears, and dreams based on Jungian philosophy.' },
+      { title: "Joseph Campbell — Jung and the Shadow System", artist: 'Junghead', url: 'https://www.youtube.com/watch?v=GzYsi3SV1bY', desc: "Renowned mythologist Joseph Campbell explains Jung's concept of the collective unconscious and the shadow." },
+      { title: 'This Video Must Find You - Perception Training', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=4AmtrLMQ2F8', desc: 'Explores "Differentiated Perception" and why highly perceptive people often feel isolated, according to Jung.' },
+      { title: 'Freud vs Jung (In Just 3 Minutes)', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=XKFq2FWgjAA', desc: "A quick comparison of the foundational differences between Freud's psychoanalysis and Jung's analytical psychology." },
+      { title: "Carl Jung Triggers Patient's Shadow...", artist: 'Junghead', url: 'https://www.youtube.com/watch?v=bJFxvBsX6Es', desc: "A fascinating look at a real case study where Jung's methods revealed a patient's hidden psychological shadow." },
+      { title: '40 Minutes of Reflections on Emotional Separation', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=oa6eVgdaoDg', desc: 'A journey through the psychological mechanisms that lead to emotional detachment and how to find oneself again.' },
+      { title: "Carl Jung: The Wisdom of the Dream (Vol. 1)", artist: 'Junghead', url: 'https://www.youtube.com/watch?v=6DM4bxUmPCI', desc: 'Highlights from the documentary series regarding the importance of dreams in the Jungian tradition.' },
+      { title: 'The Archetype of the Hero', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=dxzE0MgFk9U', desc: "Discusses the universal pattern of the hero's journey as an archetype of the collective unconscious." },
+      { title: 'Integrating the Shadow', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=uRDy4M5jI-g', desc: 'A specific look at why integrating our "dark side" is essential for psychological health and creativity.' },
+      { title: 'The Power of Synchronicity', artist: 'Junghead', url: 'https://www.youtube.com/watch?v=USZRjCBYOxc', desc: "Explains Jung's theory of meaningful coincidences and how they connect the internal and external worlds." },
+      { title: "Jung's Map of the Soul", artist: 'Junghead', url: 'https://www.youtube.com/watch?v=V8WuljiJFBI', desc: 'A visual and conceptual map of the ego, personal unconscious, and collective unconscious.' },
+    ]
+  }
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentChannel = 'lana-frank';
+let queue = [];
+let currentIndex = 0;
+let ytPlayer = null;
+let ytReady = false;
+
+// ─── YOUTUBE API ─────────────────────────────────────────────────────────────
+function onYouTubeIframeAPIReady() {
+  ytReady = true;
+}
+
+window.onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
+
+function extractVideoId(url) {
+  const patterns = [
+    /(?:v=|\/v\/|youtu\.be\/|\/embed\/)([^&\n?#]+)/,
+    /youtu\.be\/([^?&\n]+)/
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+// ─── SHUFFLE ─────────────────────────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ─── CHANNEL ─────────────────────────────────────────────────────────────────
+function switchChannel(id) {
+  currentChannel = id;
+  document.getElementById('channel-select').value = id;
+  document.getElementById('player-channel-select').value = id;
+
+  // If player is open, restart with new channel
+  if (document.getElementById('player-view').style.display !== 'none') {
+    buildQueue();
+    currentIndex = 0;
+    loadVideo(currentIndex);
+  } else {
+    renderGuide(id);
+  }
+}
+
+function renderGuide(id) {
+  const ch = CHANNELS[id];
+  document.getElementById('guide-tag').textContent = ch.tag;
+  document.getElementById('guide-title').textContent = ch.name;
+  document.getElementById('guide-desc').textContent = ch.desc;
+  document.getElementById('stat-videos').textContent = ch.videos.length;
+
+  // Count unique artists
+  const artists = new Set(ch.videos.map(v => v.artist));
+  document.getElementById('stat-artists').textContent = artists.size;
+
+  renderPlaylist(id);
+}
+
+function renderPlaylist(id) {
+  const ch = CHANNELS[id];
+  const container = document.getElementById('guide-playlist');
+  container.innerHTML = '';
+
+  if (id === 'music-mix') {
+    // Group by artist
+    const groups = {};
+    ch.videos.forEach(v => {
+      if (!groups[v.artist]) groups[v.artist] = [];
+      groups[v.artist].push(v);
+    });
+
+    Object.entries(groups).forEach(([artist, tracks]) => {
+      const group = document.createElement('div');
+      group.className = 'artist-group';
+
+      group.innerHTML = `
+        <div class="artist-group-header" onclick="toggleGroup(this)">
+          <span class="artist-group-name">${artist}</span>
+          <span class="artist-group-meta">
+            <span>${tracks.length} tracks</span>
+            <span class="artist-group-arrow">›</span>
+          </span>
+        </div>
+        <div class="artist-tracks">
+          ${tracks.map((t, i) => `
+            <div class="track-row">
+              <span class="track-num">${String(i+1).padStart(2,'0')}</span>
+              <div class="track-info">
+                <div class="track-title">${t.title}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      container.appendChild(group);
+    });
+  } else {
+    ch.videos.forEach((v, i) => {
+      const row = document.createElement('div');
+      row.className = 'track-row';
+      row.innerHTML = `
+        <span class="track-num">${String(i+1).padStart(2,'0')}</span>
+        <div class="track-info">
+          <div class="track-title">${v.title}</div>
+          ${v.artist && v.artist !== ch.name ? `<div class="track-artist">${v.artist}</div>` : ''}
+          ${v.desc ? `<div class="track-desc">${v.desc}</div>` : ''}
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+}
+
+function toggleGroup(header) {
+  const group = header.parentElement;
+  group.classList.toggle('open');
+}
+
+// ─── PLAYER ──────────────────────────────────────────────────────────────────
+function buildQueue() {
+  const ch = CHANNELS[currentChannel];
+  queue = shuffle(ch.videos);
+}
+
+function startPlaying() {
+  buildQueue();
+  currentIndex = 0;
+
+  document.getElementById('guide-view').style.display = 'none';
+  document.getElementById('player-view').style.display = 'block';
+
+  loadYTPlayer(currentIndex);
+  updateNowPlaying();
+  updateUpNext();
+  renderQueue();
+}
+
+function loadYTPlayer(idx) {
+  const video = queue[idx];
+  const videoId = extractVideoId(video.url);
+  if (!videoId) { skipVideo(); return; }
+
+  if (ytPlayer) {
+    ytPlayer.loadVideoById(videoId);
+  } else {
+    if (typeof YT !== 'undefined' && YT.Player) {
+      createPlayer(videoId);
+    } else {
+      // Load API
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+      const check = setInterval(() => {
+        if (typeof YT !== 'undefined' && YT.Player) {
+          clearInterval(check);
+          createPlayer(videoId);
+        }
+      }, 100);
+    }
+  }
+}
+
+function createPlayer(videoId) {
+  ytPlayer = new YT.Player('yt-player', {
+    videoId: videoId,
+    playerVars: {
+      autoplay: 1,
+      rel: 0,
+      modestbranding: 1,
+      color: 'white'
+    },
+    events: {
+      onStateChange: onPlayerStateChange,
+      onError: onPlayerError
+    }
+  });
+}
+
+function onPlayerStateChange(e) {
+  if (e.data === YT.PlayerState.ENDED) {
+    skipVideo();
+  }
+}
+
+function onPlayerError() {
+  skipVideo();
+}
+
+function loadVideo(idx) {
+  const video = queue[idx];
+  const videoId = extractVideoId(video.url);
+  if (!videoId) { skipVideo(); return; }
+  if (ytPlayer && ytPlayer.loadVideoById) {
+    ytPlayer.loadVideoById(videoId);
+  }
+  updateNowPlaying();
+  updateUpNext();
+  renderQueue();
+}
+
+function skipVideo() {
+  currentIndex = (currentIndex + 1) % queue.length;
+  loadVideo(currentIndex);
+}
+
+function updateNowPlaying() {
+  const v = queue[currentIndex];
+  document.getElementById('np-title').textContent = v.title;
+  document.getElementById('np-artist').textContent = v.artist || '';
+}
+
+function updateUpNext() {
+  const nextIdx = (currentIndex + 1) % queue.length;
+  const v = queue[nextIdx];
+  document.getElementById('un-title').textContent = v.title;
+  document.getElementById('un-artist').textContent = v.artist || '';
+  document.getElementById('un-desc').textContent = v.desc || '';
+}
+
+function renderQueue() {
+  const list = document.getElementById('queue-list');
+  list.innerHTML = '';
+  for (let i = 2; i <= 6; i++) {
+    const idx = (currentIndex + i) % queue.length;
+    const v = queue[idx];
+    const item = document.createElement('div');
+    item.className = 'queue-item';
+    item.innerHTML = `
+      <span class="queue-num">${String(i).padStart(2,'0')}</span>
+      <div class="queue-info">
+        <div class="queue-title">${v.title}</div>
+        <div class="queue-artist">${v.artist || ''}</div>
+      </div>
+    `;
+    list.appendChild(item);
+  }
+}
+
+function stopPlaying() {
+  if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+  document.getElementById('player-view').style.display = 'none';
+  document.getElementById('guide-view').style.display = 'block';
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderGuide('lana-frank');
+</script>
+</body>
+</html>
